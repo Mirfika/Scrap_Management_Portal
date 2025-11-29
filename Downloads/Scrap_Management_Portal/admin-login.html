@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Login — Smart Scrap Portal</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <!-- Professional Premium Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #000;
+      --text: #fff;
+      --muted: #b1b1b1;
+      --panel: #0f0f0f;
+      --card-bg: rgba(255,255,255,0.04);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Navigation Bar */
+    .nav {
+      width: 100%;
+      padding: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      font-family: "Inter", sans-serif;
+    }
+
+    /* Center wrapper */
+    .center-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Card */
+    .card {
+      width: 380px;
+      padding: 34px;
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 0 20px rgba(255,255,255,0.05);
+    }
+
+    .admin-title {
+      font-size: 32px;
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 22px;
+      letter-spacing: -.3px;
+      font-family: "Inter", sans-serif;
+    }
+
+    .label {
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    .muted {
+      margin-top: 8px;
+      font-size: 13px;
+      text-align: right;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: #ffffff;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: 0.2s;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    .btn:hover {
+      background: #e4e4e4;
+      transform: translateY(-2px);
+    }
+
+    /* Google Button */
+    .google-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: .2s;
+    }
+
+    .google-btn:hover {
+      background: #e4e4e4;
+      transform: translateY(-2px);
+    }
+
+    .g-icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* STYLE 2 SEPARATOR */
+    .separator {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 14px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      opacity: 0.85;
+    }
+
+    #msg {
+      margin-top: 12px;
+      color: #ff6b6b;
+      font-size: 14px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <header class="nav">Scrap Management Portal</header>
+
+  <!-- Center Login -->
+  <div class="center-wrapper">
+    <div class="card">
+      <div class="admin-title">Admin</div>
+
+      <form id="loginForm" onsubmit="return false;">
+        
+        <label class="label">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" required>
+
+        <label class="label" style="margin-top:15px;">Password</label>
+        <input id="password" type="password" placeholder="Password" required>
+
+        <div class="muted" onclick="alert('Reset flow not implemented')">
+          Forgot password?
+        </div>
+
+        <!-- LOGIN BUTTON -->
+        <button class="btn" onclick="adminLogin()">Log in</button>
+
+        <!-- FIXED ORDER: OR AFTER LOGIN -->
+        <div class="separator">────── OR ──────</div>
+
+        <!-- GOOGLE BUTTON -->
+        <button class="google-btn" onclick="googleLogin()">
+          <img src="https://developers.google.com/identity/images/g-logo.png" class="g-icon">
+          Continue with Google
+        </button>
+
+        <p id="msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup 
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { firebaseConfig } from "./js/firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const msgEl = document.getElementById("msg");
+    function showMsg(t){ msgEl.style.display="block"; msgEl.textContent=t; }
+    function hideMsg(){ msgEl.style.display="none"; msgEl.textContent=""; }
+
+    /* ---------------------- NORMAL LOGIN ---------------------- */
+    window.adminLogin = async function(){
+      hideMsg();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if(!email || !password){
+        showMsg("Please enter email and password");
+        return;
+      }
+
+      try {
+        const uc = await signInWithEmailAndPassword(auth,email,password);
+        const uid = uc.user.uid;
+
+        const snap = await getDoc(doc(db,"users",uid));
+        if(!snap.exists()){
+          showMsg("Role not found!");
+          return;
+        }
+
+        if(snap.data().role !== "admin"){
+          showMsg("Not an admin account");
+          return;
+        }
+
+        window.location.href = "admin-dashboard.html";
+      } catch(err){
+        showMsg(err.message);
+      }
+    }
+
+
+    /* ---------------------- GOOGLE LOGIN ---------------------- */
+    const provider = new GoogleAuthProvider();
+
+    window.googleLogin = async function () {
+      hideMsg();
+
+      try {
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (!snap.exists()) {
+          showMsg("No role assigned to this Google account.");
+          return;
+        }
+
+        if (snap.data().role !== "admin") {
+          showMsg("This Google account is not an admin.");
+          return;
+        }
+
+        window.location.href = "admin-dashboard.html";
+        
+      } catch (error) {
+        console.error(error);
+        showMsg(error.message);
+      }
+    }
+  </script>
+
+</body>
+</html>
